@@ -188,6 +188,9 @@ env -u WAYLAND_DISPLAY DISPLAY=:99 ./target/release/cancan-ui-demo
 env -u WAYLAND_DISPLAY DISPLAY=:99 mellow run packages/cancan-ui/examples/counter.mellow
 ```
 
+Under Xvfb, Mesa may print `DRI3 error` / `No DRI3 support detected` warnings;
+these are harmless and rendering still works through software Vulkan (lavapipe).
+
 ## C ABI
 
 Exported from `libcancan_ui.so` / `cancan_ui.dll`:
