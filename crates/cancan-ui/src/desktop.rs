@@ -72,6 +72,10 @@ pub fn configure_style(ctx: &egui::Context) {
 /// `build` is called every frame with the state [`Ctx`]; the returned
 /// [`Element`] tree is drawn with egui and widget events are dispatched back
 /// to the tree's handlers. This function blocks until the window closes.
+///
+/// Requires a graphical display (X11/Wayland on Linux, a desktop session on
+/// macOS/Windows). Without one it returns an error; use [`crate::Harness`]
+/// for display-free tests.
 pub fn run_desktop<F>(options: DesktopOptions, build: F) -> Result<(), String>
 where
     F: FnMut(&mut Ctx) -> Element + 'static,

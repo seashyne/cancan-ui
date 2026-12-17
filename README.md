@@ -145,6 +145,33 @@ or names (`white`, `black`, `red`, `blue`, `gray`, ...).
 {"type": "close"}
 ```
 
+## Headless environments (no display)
+
+Opening a window requires a graphical display:
+
+- **Linux**: a reachable X11 or Wayland session (`DISPLAY` or `WAYLAND_DISPLAY`).
+- **macOS / Windows**: a normal desktop session.
+
+Without one (CI runners, SSH sessions, containers) the windowed path fails:
+
+- `run_desktop(...)` returns `Err(...)`.
+- `cancan_open(...)` returns `0`; `cancan_last_error(0)` describes the failure.
+- From Mellow, `app_open(...)` returns a handle map with `handle == 0`. Always
+  check `handle == 0` and read `ui.app_error(app)` before entering the loop.
+
+Everything except the native window is display-independent: `Harness`,
+`element_from_json` / `UiTree`, event serialization, and the headless renderer
+tests all run without a display — this is what `cargo test --workspace` (and
+CI) exercises.
+
+To run the windowed path on a headless Linux machine, use a virtual display
+with a software graphics driver when there is no GPU (e.g. Xvfb + Mesa):
+
+```sh
+Xvfb :99 -screen 0 1280x800x24 &
+DISPLAY=:99 ./target/release/cancan-ui-demo
+```
+
 ## C ABI
 
 Exported from `libcancan_ui.so` / `cancan_ui.dll`:

@@ -101,6 +101,9 @@ unsafe fn cstr_to_string(ptr: *const c_char) -> Option<String> {
 ///
 /// On failure `cancan_last_error(0)` returns a description. The call waits
 /// until the window is ready (or failed to start) before returning.
+///
+/// Requires a graphical display (X11/Wayland on Linux). On a headless machine
+/// the window cannot start and this returns `0`.
 #[no_mangle]
 pub extern "C" fn cancan_open(title: *const c_char, width: i64, height: i64) -> i64 {
     let title = unsafe { cstr_to_string(title) }
