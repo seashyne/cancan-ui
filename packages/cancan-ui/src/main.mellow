@@ -1,0 +1,162 @@
+# cancan-ui — Mellow binding for the cancan-ui Rust core (C ABI via ffi).
+#
+# The Rust core owns the desktop window (egui/eframe). Mellow owns the UI
+# state and rebuilds a declarative JSON tree whenever an event arrives.
+#
+#   use cancan-ui as ui
+#
+#   let app = ui.app_open("Demo", 640, 480, "target/release/libcancan_ui.so")
+#   while ui.app_is_open(app):
+#       for e in ui.app_poll(app):
+#           ...
+#       ui.app_render(app, ui.screen([...], {"padding": 16}))
+#       sleep_ms(16)
+#   ui.app_close(app)
+#
+# Trailing arguments are optional (omitted arguments arrive as `none`), so
+# style maps can be skipped: `ui.text("Hello")` works as well as
+# `ui.text("Hello", {"font_size": 24})`.
+
+use ffi as ffi
+use json as json
+
+keep cancan_ui_version = "0.1.0"
+
+# ---------------------------------------------------------------------------
+# Lifecycle
+# ---------------------------------------------------------------------------
+
+def app_open(title, width, height, lib_path):
+    let path = lib_path
+    if path == none:
+        path = getenv("CANCAN_UI_LIB")
+    if path == none or path == "":
+        path = "target/release/libcancan_ui.so"
+
+    let lib = ffi.load(path)
+    let open_fn = ffi.bind(lib, "cancan_open", "i64", ["str", "i64", "i64"])
+    let render_fn = ffi.bind(lib, "cancan_render", "i64", ["i64", "str"])
+    let poll_fn = ffi.bind(lib, "cancan_poll", "str", ["i64"])
+    let is_open_fn = ffi.bind(lib, "cancan_is_open", "i64", ["i64"])
+    let close_fn = ffi.bind(lib, "cancan_close", "i64", ["i64"])
+    let error_fn = ffi.bind(lib, "cancan_last_error", "str", ["i64"])
+    let version_fn = ffi.bind(lib, "cancan_version", "str", [])
+
+    let handle = open_fn(title, width, height)
+    return {
+        "lib": lib,
+        "handle": handle,
+        "render_fn": render_fn,
+        "poll_fn": poll_fn,
+        "is_open_fn": is_open_fn,
+        "close_fn": close_fn,
+        "error_fn": error_fn,
+        "version_fn": version_fn
+    }
+
+def app_is_open(app):
+    if app["handle"] == 0:
+        return false
+    return ffi.call(app["is_open_fn"], app["handle"]) != 0
+
+def app_render(app, tree):
+    if app["handle"] == 0:
+        return -1
+    return ffi.call(app["render_fn"], app["handle"], json.encode(tree))
+
+def app_poll(app):
+    if app["handle"] == 0:
+        return []
+    let raw = ffi.call(app["poll_fn"], app["handle"])
+    if raw == none or raw == "":
+        return []
+    return json.decode(raw)
+
+def app_error(app):
+    let message = ffi.call(app["error_fn"], app["handle"])
+    if message == none:
+        return ""
+    return message
+
+def app_version(app):
+    let version = ffi.call(app["version_fn"])
+    if version == none:
+        return ""
+    return version
+
+def app_close(app):
+    ffi.call(app["close_fn"], app["handle"])
+    ffi.close(app["lib"])
+    return none
+
+# ---------------------------------------------------------------------------
+# Layout builders
+# ---------------------------------------------------------------------------
+
+def screen(children, style):
+    if style == none:
+        return {"type": "screen", "children": children}
+    return {"type": "screen", "children": children, "style": style}
+
+def column(children, style):
+    if style == none:
+        return {"type": "column", "children": children}
+    return {"type": "column", "children": children, "style": style}
+
+def row(children, style):
+    if style == none:
+        return {"type": "row", "children": children}
+    return {"type": "row", "children": children, "style": style}
+
+def panel(children, style):
+    if style == none:
+        return {"type": "panel", "children": children}
+    return {"type": "panel", "children": children, "style": style}
+
+# ---------------------------------------------------------------------------
+# Widget builders
+# ---------------------------------------------------------------------------
+
+def text(content, style):
+    if style == none:
+        return {"type": "text", "props": {"text": content}}
+    return {"type": "text", "props": {"text": content}, "style": style}
+
+def button(id, label, style):
+    if style == none:
+        return {"type": "button", "id": id, "props": {"label": label}}
+    return {"type": "button", "id": id, "props": {"label": label}, "style": style}
+
+def input(id, value, placeholder, style):
+    if placeholder == none:
+        placeholder = ""
+    if style == none:
+        return {"type": "text_input", "id": id, "props": {"value": value, "placeholder": placeholder}}
+    return {"type": "text_input", "id": id, "props": {"value": value, "placeholder": placeholder}, "style": style}
+
+def checkbox(id, label, checked, style):
+    if style == none:
+        return {"type": "checkbox", "id": id, "props": {"label": label, "checked": checked}}
+    return {"type": "checkbox", "id": id, "props": {"label": label, "checked": checked}, "style": style}
+
+def slider(id, value, min_value, max_value, style):
+    if style == none:
+        return {"type": "slider", "id": id, "props": {"value": value, "min": min_value, "max": max_value}}
+    return {"type": "slider", "id": id, "props": {"value": value, "min": min_value, "max": max_value}, "style": style}
+
+def progress(value, style):
+    if style == none:
+        return {"type": "progress", "props": {"value": value}}
+    return {"type": "progress", "props": {"value": value}, "style": style}
+
+def spacer(size, style):
+    if size == none:
+        size = 8
+    if style == none:
+        return {"type": "spacer", "props": {"size": size}}
+    return {"type": "spacer", "props": {"size": size}, "style": style}
+
+def divider(style):
+    if style == none:
+        return {"type": "divider"}
+    return {"type": "divider", "style": style}

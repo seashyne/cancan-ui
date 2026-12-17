@@ -1,0 +1,19 @@
+{
+  "name": "cancan-ui",
+  "version": "0.1.0",
+  "entry": "src/main.mellow",
+  "description": "Mellow binding for cancan-ui: declarative desktop UI backed by the Rust core.",
+  "visibility": "public",
+  "dependencies": {},
+  "authors": [
+    "Cancan UI Contributors"
+  ],
+  "license": "MIT",
+  "keywords": [
+    "ui",
+    "desktop",
+    "gui",
+    "ffi",
+    "cancan"
+  ]
+}

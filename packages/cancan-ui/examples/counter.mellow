@@ -1,0 +1,78 @@
+# cancan-ui counter example for Mellow.
+#
+# From the repository root:
+#   cargo build --release
+#   mellow pkg publish packages/cancan-ui
+#   mellow run packages/cancan-ui/examples/counter.mellow
+#
+# The library path defaults to target/release/libcancan_ui.so and can be
+# overridden with the CANCAN_UI_LIB environment variable.
+
+use cancan-ui as ui
+
+let lib_path = getenv("CANCAN_UI_LIB")
+if lib_path == none:
+    lib_path = "target/release/libcancan_ui.so"
+
+let app = ui.app_open("Cancan UI — Mellow Counter", 560, 640, lib_path)
+if app["handle"] == 0:
+    print("cancan-ui: failed to open window:", ui.app_error(app))
+    ui.app_close(app)
+else:
+    let count = 0
+    let name = ""
+    let agreed = false
+    let volume = 30
+
+    while ui.app_is_open(app):
+        let events = ui.app_poll(app)
+        for event in events:
+            let kind = event["type"]
+            if kind == "click":
+                if event["id"] == "inc":
+                    count += 1
+                elif event["id"] == "dec":
+                    count -= 1
+                elif event["id"] == "reset":
+                    count = 0
+            elif kind == "change":
+                if event["id"] == "name":
+                    name = event["value"]
+                elif event["id"] == "agree":
+                    agreed = event["value"]
+                elif event["id"] == "volume":
+                    volume = event["value"]
+
+        let greeting = "Hello!"
+        if name != "":
+            greeting = "Hello, " + name + "!"
+
+        let agreement = "Not agreed yet"
+        if agreed:
+            agreement = "Agreed"
+
+        let tree = ui.screen([
+            ui.text("Cancan UI", {"font_size": 28, "bold": true, "foreground": "#1f2937"}),
+            ui.text("Counter: " + str(count), {"font_size": 18}),
+            ui.row([
+                ui.button("dec", "-1"),
+                ui.button("inc", "+1"),
+                ui.button("reset", "Reset")
+            ], {"gap": 8}),
+            ui.progress(count * 10),
+            ui.divider(),
+            ui.panel([
+                ui.text("Profile", {"bold": true}),
+                ui.input("name", name, "Your name"),
+                ui.text(greeting),
+                ui.checkbox("agree", "I agree", agreed),
+                ui.text(agreement),
+                ui.slider("volume", volume, 0, 100),
+                ui.text("Volume: " + str(volume))
+            ], {"gap": 8})
+        ], {"padding": 20, "gap": 12})
+
+        ui.app_render(app, tree)
+        sleep_ms(16)
+
+    ui.app_close(app)

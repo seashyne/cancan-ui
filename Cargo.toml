@@ -1,0 +1,9 @@
+[workspace]
+resolver = "2"
+members = ["crates/cancan-ui", "crates/cancan-ui-demo"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+authors = ["Cancan UI Contributors"]

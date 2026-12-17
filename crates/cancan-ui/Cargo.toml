@@ -1,0 +1,20 @@
+[package]
+name = "cancan-ui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Declarative desktop UI framework for Rust with a Mellow FFI bridge"
+repository = "https://github.com/seashyne/cancan-ui"
+
+[lib]
+name = "cancan_ui"
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+eframe = "0.38"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+winit = { version = "0.30", default-features = false, features = ["x11", "wayland"] }

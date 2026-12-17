@@ -1,0 +1,14 @@
+[package]
+name = "cancan-ui-demo"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Counter demo for cancan-ui written in Rust"
+
+[[bin]]
+name = "cancan-ui-demo"
+path = "src/main.rs"
+
+[dependencies]
+cancan-ui = { path = "../cancan-ui" }
