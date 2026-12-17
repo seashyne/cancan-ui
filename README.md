@@ -164,6 +164,10 @@ Everything except the native window is display-independent: `Harness`,
 tests all run without a display — this is what `cargo test --workspace` (and
 CI) exercises.
 
+> **Note:** `xvfb` is not needed for `cargo test --workspace`; the test suite
+> runs headlessly without any display server. Xvfb is only for exercising the
+> real windowed path on a machine without a display.
+
 To run the windowed path on a headless Linux machine, use a virtual display
 (`Xvfb`, package `xvfb`) and make sure a software Vulkan driver is installed
 for eframe's wgpu renderer (Mesa lavapipe, package `mesa-vulkan-drivers`).
