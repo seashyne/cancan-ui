@@ -166,7 +166,14 @@ CI) exercises.
 
 To run the windowed path on a headless Linux machine, use a virtual display
 (`Xvfb`, package `xvfb`) and make sure a software Vulkan driver is installed
-for eframe's wgpu renderer (Mesa lavapipe, package `mesa-vulkan-drivers`):
+for eframe's wgpu renderer (Mesa lavapipe, package `mesa-vulkan-drivers`).
+On Debian/Ubuntu:
+
+```sh
+sudo apt-get install -y xvfb mesa-vulkan-drivers
+```
+
+Then either use the `xvfb-run` wrapper or manage the display manually:
 
 ```sh
 # Simplest: let xvfb-run pick a display and clean it up
