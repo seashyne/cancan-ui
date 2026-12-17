@@ -165,11 +165,27 @@ tests all run without a display — this is what `cargo test --workspace` (and
 CI) exercises.
 
 To run the windowed path on a headless Linux machine, use a virtual display
-with a software graphics driver when there is no GPU (e.g. Xvfb + Mesa):
+(`Xvfb`, package `xvfb`) and make sure a software Vulkan driver is installed
+for eframe's wgpu renderer (Mesa lavapipe, package `mesa-vulkan-drivers`):
 
 ```sh
+# Simplest: let xvfb-run pick a display and clean it up
+xvfb-run -a ./target/release/cancan-ui-demo
+
+# Or manage the virtual display manually
 Xvfb :99 -screen 0 1280x800x24 &
+XVFB_PID=$!
 DISPLAY=:99 ./target/release/cancan-ui-demo
+kill "$XVFB_PID"
+```
+
+If `WAYLAND_DISPLAY` is set (for example inside an existing Wayland session),
+unset it so winit connects to the virtual X server instead of the real
+compositor:
+
+```sh
+env -u WAYLAND_DISPLAY DISPLAY=:99 ./target/release/cancan-ui-demo
+env -u WAYLAND_DISPLAY DISPLAY=:99 mellow run packages/cancan-ui/examples/counter.mellow
 ```
 
 ## C ABI
